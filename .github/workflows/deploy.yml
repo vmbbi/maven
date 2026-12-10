@@ -40,11 +40,13 @@ jobs:
           git clone --branch pages --single-branch "https://${{ secrets.CODEBERG_TOKEN }}@codeberg.org/${{ env.SFS_REPO }}.git" pages-repo
           cd pages-repo
           rm -rf maven
-          mkdir -p maven
+          mkdir -p maven _astro
           cp -r ../_site/* maven/
+          cp -rn maven/_astro/* ./_astro/ 2>/dev/null || cp -r maven/_astro/* ./_astro/
+          rm -rf maven/_astro
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add maven/
+          git add maven/ _astro/
           if ! git diff --staged --quiet; then
             git commit -m "chore: deploy maven pages"
             git push origin pages
