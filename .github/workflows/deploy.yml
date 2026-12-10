@@ -19,7 +19,7 @@ concurrency:
 
 env:
   # Target Codeberg repository: "<codeberg-user>/<repo>" (or "<codeberg-user>/pages" for a root user/org site)
-  SFS_REPO: ${{ github.repository }}
+  SFS_REPO: "vmbbi/pages"
 
 jobs:
   deploy:
@@ -37,11 +37,17 @@ jobs:
       - name: Push to Codeberg Pages
         shell: bash
         run: |
-          cd _site
-          git init -b pages
+          git clone --branch pages --single-branch "https://${{ secrets.CODEBERG_TOKEN }}@codeberg.org/${{ env.SFS_REPO }}.git" pages-repo
+          cd pages-repo
+          rm -rf maven
+          mkdir -p maven
+          cp -r ../_site/* maven/
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add .
-          git commit -m "chore: deploy pages"
-          git remote add origin "https://${{ secrets.CODEBERG_TOKEN }}@codeberg.org/${{ env.SFS_REPO }}.git"
-          git push --force origin pages
+          git add maven/
+          if ! git diff --staged --quiet; then
+            git commit -m "chore: deploy maven pages"
+            git push origin pages
+          else
+            echo "No changes to deploy."
+          fi
